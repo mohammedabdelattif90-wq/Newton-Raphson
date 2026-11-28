@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Newton-Raphson Calculator</title>
+<style>
+*{box-sizing:border-box}body{font-family:Arial,sans-serif;background:#eef2f7;margin:0;padding:20px;color:#172033}.container{max-width:760px;margin:auto;background:#fff;padding:24px;border-radius:16px;box-shadow:0 5px 20px #0001}h1{text-align:center;color:#1e40af}p.note{color:#526078;text-align:center}label{display:block;margin-top:15px;font-weight:bold}input{width:100%;padding:12px;margin-top:7px;border:1px solid #cbd5e1;border-radius:8px;font-size:16px}button{width:100%;margin-top:20px;padding:13px;border:0;border-radius:8px;background:#2563eb;color:white;font-size:17px;font-weight:bold}button:active{background:#1d4ed8}table{width:100%;border-collapse:collapse;margin-top:20px;font-size:14px}th,td{border:1px solid #dbe2ea;padding:9px;text-align:center;word-break:break-word}th{background:#2563eb;color:#fff}#result{margin-top:18px;background:#ecfdf5;color:#047857;padding:12px;border-radius:8px;font-weight:bold}#error{margin-top:12px;color:#b91c1c;font-weight:bold}.formula{text-align:center;background:#f8fafc;padding:12px;border-radius:8px;margin:15px 0;font-size:18px}@media(max-width:480px){body{padding:10px}.container{padding:16px}table{font-size:12px}th,td{padding:6px}}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>Newton-Raphson Method</h1>
+<p class="note">Enter a function, its derivative, and the initial guess.</p>
+<div class="formula">x<sub>n+1</sub> = x<sub>n</sub> − f(x<sub>n</sub>) / f′(x<sub>n</sub>)</div>
+<label>Function f(x)</label><input id="fx" value="x^2-2" placeholder="Example: x^2-2">
+<label>Derivative f'(x)</label><input id="dfx" value="2*x" placeholder="Example: 2*x">
+<label>Initial value X0</label><input id="x0" type="number" value="1" step="any">
+<label>Number of iterations</label><input id="iterations" type="number" value="3" min="1" max="100">
+<button onclick="calculate()">Calculate</button><div id="error"></div><div id="result"></div>
+<table id="table"><thead><tr><th>Iteration</th><th>X value</th><th>f(X)</th></tr></thead><tbody></tbody></table>
+</div>
+<script>
+function calculate(){
+ const fText=document.getElementById('fx').value.trim(),dfText=document.getElementById('dfx').value.trim();
+ let x=Number(document.getElementById('x0').value);const n=Number(document.getElementById('iterations').value);
+ const error=document.getElementById('error'),result=document.getElementById('result'),tbody=document.querySelector('#table tbody');error.textContent='';result.textContent='';tbody.innerHTML='';
+ try{
+  if(!fText||!dfText)throw Error('Please enter both the function and its derivative.');
+  if(!Number.isFinite(x)||!Number.isInteger(n)||n<1||n>100)throw Error('Enter a valid X0 and iteration count (1–100).');
+  const f=new Function('x','return ('+fText.replace(/\^/g,'**')+');');
+  const df=new Function('x','return ('+dfText.replace(/\^/g,'**')+');');
+  if(!Number.isFinite(f(x)))throw Error('Function is invalid at X0.');addRow(0,x,f(x));
+  for(let i=1;i<=n;i++){
+   const derivative=df(x);if(!Number.isFinite(derivative)||derivative===0)throw Error('Derivative is zero or invalid; cannot continue.');
+   const next=x-f(x)/derivative;if(!Number.isFinite(next))throw Error('Calculation produced an invalid number.');x=next;addRow(i,x,f(x));
+  }
+  result.textContent='Approximate Root = '+x.toPrecision(10);
+ }catch(e){error.textContent=e.message;}
+ function addRow(i,val,fval){const row=tbody.insertRow();row.insertCell(0).textContent='X'+i;row.insertCell(1).textContent=val.toPrecision(10);row.insertCell(2).textContent=fval.toPrecision(10);}
+}
+</script>
+</body>
+</html>
